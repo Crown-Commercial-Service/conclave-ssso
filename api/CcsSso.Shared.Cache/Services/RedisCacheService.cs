@@ -3,16 +3,19 @@ using Newtonsoft.Json;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace CcsSso.Shared.Cache.Services
 {
   public class RedisCacheService : IRemoteCacheService
   {
+    // TypeNameHandling must stay None. Cached payloads are untrusted input: with Auto/Objects a
+    // "$type" hint inside a cache entry controls which CLR type is instantiated on read, which
+    // allows arbitrary type construction (deserialization gadget) from anything able to write to
+    // Redis. Values are always deserialized into the concrete type requested by the caller instead.
     private readonly JsonSerializerSettings _jsonSettings = new JsonSerializerSettings()
     {
-      TypeNameHandling = TypeNameHandling.Auto,
+      TypeNameHandling = TypeNameHandling.None,
       ReferenceLoopHandling = ReferenceLoopHandling.Ignore
     };
 
@@ -92,12 +95,12 @@ namespace CcsSso.Shared.Cache.Services
 
     public bool KeyExists(string key)
     {
-      return RedisDatabase.KeyExists(key);
+      return RedisDatabase.KeyExists(GetFullKey(key));
     }
 
     public async Task<bool> KeyExistsAsync(string key)
     {
-      return await RedisDatabase.KeyExistsAsync(key);
+      return await RedisDatabase.KeyExistsAsync(GetFullKey(key));
     }
 
     // This should be moved to default interface implementation when C# 8.0 is available.
@@ -148,6 +151,11 @@ namespace CcsSso.Shared.Cache.Services
     /// </summary>
     private string GetFullKey(string key)
     {
+      if (string.IsNullOrWhiteSpace(key))
+      {
+        throw new ArgumentException("Cache key is required", nameof(key));
+      }
+      
       return $"{_baseKeyPath}/{key}";
     }
   }
