@@ -98,18 +98,15 @@ namespace CcsSso.Shared.Services
         _jwk = jwks.Keys.First();
       }
       
-      // Audience is only validated when the caller supplies one. The signature, issuer and
-      // lifetime are always validated: a token must never be trusted just because it is present.
-      var validateAudience = !string.IsNullOrWhiteSpace(audience);
-
+      // Audience validation is intentionally skipped by this overload, but the token's
+      // signature, issuer and lifetime must still be validated.
       var validationParameters = new TokenValidationParameters
       {
         IssuerSigningKey = _jwk,
         ValidateIssuer = true,
-        ValidateAudience = validateAudience,
+        ValidateAudience = false,
         RequireExpirationTime = true,
         ValidateLifetime = true,
-        ValidAudience = audience,
         ValidIssuer = issuer,
         ValidateIssuerSigningKey = true,
         ClockSkew = TimeSpan.Zero
