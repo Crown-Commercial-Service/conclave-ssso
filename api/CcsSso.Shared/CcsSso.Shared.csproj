@@ -15,7 +15,7 @@
 		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
 		<PackageReference Include="System.Text.Encodings.Web" Version="10.0.15" />
-		<PackageReference Include="System.Text.Json" Version="10.0.15" />
+		<PackageReference Include="System.Text.Json" Version="10.0.16" />
 	</ItemGroup>
 
   <ItemGroup>
