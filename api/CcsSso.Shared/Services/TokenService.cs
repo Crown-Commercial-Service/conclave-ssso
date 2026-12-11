@@ -81,6 +81,12 @@ namespace CcsSso.Shared.Services
     public async Task<JwtTokenValidationInfo> ValidateTokenWithoutAudienceAsync(string token, string jwksUrl, string audience, string issuer, List<string> claims = null)
     {
       var result = new JwtTokenValidationInfo();
+      
+      if (string.IsNullOrWhiteSpace(token))
+      {
+        result.IsValid = false;
+        return result;
+      }
 
       if (_jwk == null)
       {
@@ -91,15 +97,16 @@ namespace CcsSso.Shared.Services
         var jwks = JsonConvert.DeserializeObject<JsonWebKeySet>(jsonKeys);
         _jwk = jwks.Keys.First();
       }
-
+      
+      // Audience validation is intentionally skipped by this overload, but the token's
+      // signature, issuer and lifetime must still be validated.
       var validationParameters = new TokenValidationParameters
       {
         IssuerSigningKey = _jwk,
         ValidateIssuer = true,
-        ValidateAudience = true,
+        ValidateAudience = false,
         RequireExpirationTime = true,
         ValidateLifetime = true,
-        ValidAudience = audience,
         ValidIssuer = issuer,
         ValidateIssuerSigningKey = true,
         ClockSkew = TimeSpan.Zero
@@ -109,7 +116,7 @@ namespace CcsSso.Shared.Services
 
       try
       {
-        //tokenHandler.ValidateToken(token, validationParameters, out _);
+        tokenHandler.ValidateToken(token, validationParameters, out _);
         result.IsValid = true;
         var jwtSecurityToken = tokenHandler.ReadJwtToken(token);
         if (claims != null)
@@ -131,6 +138,7 @@ namespace CcsSso.Shared.Services
       catch (Exception e)
       {
         result.IsValid = false;
+        result.ClaimValues = null;
       }
       return result;
     }
